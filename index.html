@@ -53,11 +53,25 @@ table{width:100%;border-collapse:collapse}td{padding:4px}td input{margin:0;min-w
 .thumbs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.thumbs button{padding:0;width:64px;height:64px;flex:none;border-radius:12px;overflow:hidden;background:none;border-color:var(--line)}
 #bar{display:none}@media(max-width:719px){#bar{display:flex;position:fixed;bottom:0;inset-inline:0;z-index:3;background:var(--card);border-top:1px solid var(--line);justify-content:space-around}#bar a{flex:1;text-align:center;padding:12px;font-size:14px;font-weight:600}#bar a.on{color:var(--gold)}body{padding-bottom:56px}.buy{bottom:52px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:root[data-theme=dark]{--bg:#0e0c09;--card:#191611;--line:#393225;--gold:#e0ad4c;--text:#f7efdc;--mute:#b5ab96;--ink:#000}
+header{background:var(--card);color:var(--text);border-bottom:1px solid var(--line)}
+header>div{padding-block:8px}.top{font-size:14px;border-bottom:1px solid var(--line)}.top span{margin-inline-end:auto}
+.top select{width:auto;margin:0;padding:4px 8px}.top .ib{min-height:44px;padding:0;background:none;color:var(--text);border:0}
+.nv{flex-wrap:wrap;justify-content:space-between}.brand{display:flex;align-items:center;gap:8px}.brand b{margin:0}.icons{display:flex}
+#hq{order:3;width:100%;margin:0}@media(min-width:720px){#hq{order:0;width:320px}}.ib:hover{background:var(--line)}
+.hero{padding:0;overflow:hidden;display:grid;min-height:240px}.hero>div{padding:32px 24px;align-self:center}.hero h1{font-size:32px;margin-bottom:8px}
+.hero img{width:100%;height:100%;max-height:360px;border-radius:0;object-fit:cover}@media(min-width:720px){.hero.has{grid-template-columns:2fr 3fr}}
+.cta{background:#d9a441;border-color:#d9a441;color:#120d03;margin-top:16px}
+:root[data-theme=dark] button:not(.alt):not(.ib):not(.sh){border-color:var(--line)}:root[data-theme=dark] .tabs .on{outline:1px solid var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column}.card>a{flex:1}.card .pic{border-radius:12px}
+.card .act{display:flex;gap:4px;padding-top:8px}.act .add{flex:1;padding:4px 8px;font-size:14px;min-height:44px}.act .sh{position:static;flex:none;border-radius:12px;background:var(--card);color:var(--text)}
+.sh.on svg{fill:currentColor;color:var(--gold)}.card .off{top:16px;inset-inline-start:16px}
+footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}footer a{display:block}
 </style></head><body>
-<header><div><img src="logo.png" alt=""><b id="sn">AYOUB STORE</b>
-<a class="ib" href="#/track" aria-label="تتبع الطلب"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></a>
-<a class="ib" href="#/cart" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/></svg><span id="cc"></span></a>
-<a class="ib" href="#/admin" aria-label="الإدارة" title="الإدارة"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></a></div></header>
+<header><div class="top"><span>الدفع عند الاستلام</span><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="th" class="ib" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg></button></div>
+<div class="nv"><a class="brand" href="#/"><img src="logo.png" alt=""><b id="sn">AYOUB STORE</b></a><input id="hq" type="search" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج">
+<span class="icons"><a class="ib" href="#/fav" aria-label="المفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 6-8 11-8 11z"/></svg></a><a class="ib" href="#/track" aria-label="تتبع الطلب"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/></svg></a><a class="ib" href="#/admin" aria-label="الإدارة"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7"/></svg></a><a class="ib" href="#/cart" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6M9 20h.1M17 20h.1"/></svg><span id="cc"></span></a></span></div></header>
+
 <div style="max-width:1040px;margin:auto"><button id="goback" class="alt" hidden>رجوع</button></div>
 <dialog id="dlg" aria-label="مشاركة المنتج"></dialog>
 <main id="app"><div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></main>
@@ -67,6 +81,7 @@ table{width:100%;border-collapse:collapse}td{padding:4px}td input{margin:0;min-w
 <script src="config.js"></script><script src="communes.js"></script>
 <script>
 const WIL="أدرار,الشلف,الأغواط,أم البواقي,باتنة,بجاية,بسكرة,بشار,البليدة,البويرة,تمنراست,تبسة,تلمسان,تيارت,تيزي وزو,الجزائر,الجلفة,جيجل,سطيف,سعيدة,سكيكدة,سيدي بلعباس,عنابة,قالمة,قسنطينة,المدية,مستغانم,المسيلة,معسكر,ورقلة,وهران,البيض,إليزي,برج بوعريريج,بومرداس,الطارف,تندوف,تيسمسيلت,الوادي,خنشلة,سوق أهراس,تيبازة,ميلة,عين الدفلى,النعامة,عين تموشنت,غرداية,غليزان,تيميمون,برج باجي مختار,أولاد جلال,بني عباس,إن صالح,إن قزام,تقرت,جانت,المغير,المنيعة".split(',');
+const WFR="Adrar,Chlef,Laghouat,Oum El Bouaghi,Batna,Béjaïa,Biskra,Béchar,Blida,Bouira,Tamanrasset,Tébessa,Tlemcen,Tiaret,Tizi Ouzou,Alger,Djelfa,Jijel,Sétif,Saïda,Skikda,Sidi Bel Abbès,Annaba,Guelma,Constantine,Médéa,Mostaganem,M'Sila,Mascara,Ouargla,Oran,El Bayadh,Illizi,Bordj Bou Arréridj,Boumerdès,El Tarf,Tindouf,Tissemsilt,El Oued,Khenchela,Souk Ahras,Tipaza,Mila,Aïn Defla,Naâma,Aïn Témouchent,Ghardaïa,Relizane,Timimoun,Bordj Badji Mokhtar,Ouled Djellal,Béni Abbès,In Salah,In Guezzam,Touggourt,Djanet,El M'Ghair,El Meniaa".split(',');
 const ERR={BAD_COUPON:'كود التخفيض غير صالح',BAD_NAME:'اكتب الاسم الكامل',BAD_PHONE:'رقم الهاتف غير صحيح (مثال 0550123456)',BAD_ADDRESS:'اختر البلدية',NO_DELIVERY:'التوصيل غير متاح لهذه الولاية بهذه الطريقة',OUT_OF_STOCK:'الكمية المطلوبة غير متوفرة',TOO_MANY_ORDERS:'وصلت للحد الأقصى من الطلبات اليوم',BAD_PAYMENT:'طريقة الدفع غير متاحة',REJECTED:'تعذر قبول الطلب، اتصل بالمتجر'};
 const ST={new:'قيد المراجعة',confirmed:'مؤكد',shipped:'في الطريق',delivered:'تم التسليم',returned:'مرتجع',cancelled:'ملغي'};
 const $=s=>document.querySelector(s),app=$('#app');
@@ -81,6 +96,8 @@ const img=(u,a)=>u?`<img class="pic" loading="lazy" src="${esc(u)}" alt="${esc(a
 const badge=()=>$('#cc').textContent=cart.reduce((a,i)=>a+i.qty,0)||'';
 const keep=()=>{save('cart',cart);badge()};
 
+const HT='<svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 6-8 11-8 11z"/></svg>';
+let fav=load('fav',[]),lang=load('lang','ar');
 const SH='<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>';
 function share(p){
  const url=location.origin+'/p/'+p.id,u=encodeURIComponent(url),t=encodeURIComponent(p.name+' - '+DA(p.price)),d=$('#dlg');
@@ -91,19 +108,23 @@ function share(p){
  $('#x').onclick=()=>d.close();d.showModal();
 }
 
-function list(){
+function list(onlyFav){
  const cats=[...new Set(P.map(p=>p.category).filter(Boolean))];
- app.innerHTML=`<section class="hero"><img src="logo.png" alt=""><div><h1>${esc(S.store_name||'AYOUB STORE')}</h1><p>حقائب وساعات ونظارات وإكسسوارات</p><p>الدفع عند الاستلام</p></div></section>
- <input id="q" type="search" placeholder="ابحث عن منتج" aria-label="بحث" value="${esc(q)}">
- ${cats.length?`<div class="chips">${['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c||'الكل')}</button>`).join('')}</div>`:''}
- <div class="row"><h2>المنتجات</h2><select id="so" aria-label="الترتيب" style="width:auto"><option value="new">الأحدث</option><option value="low">الأقل سعراً</option><option value="high">الأعلى سعراً</option></select></div><div class="grid" id="g"></div>`;
+ app.innerHTML=`${onlyFav?'<h1>المفضلة</h1>':`<section class="hero ${S.hero_image?'has':''}"><div><h1>تشكيلة جديدة</h1><p>حقائب وساعات ونظارات وإكسسوارات</p><button class="cta" id="cta">تسوق الآن</button></div>${S.hero_image?`<img src="${esc(S.hero_image)}" alt="">`:''}</section>`}
+ <div class="chips">${['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'الكل'}</button>`).join('')}</div>
+ <div class="row" id="ph"><h2>المنتجات</h2><select id="so" aria-label="الترتيب" style="width:auto"><option value="new">الأحدث</option><option value="low">الأقل سعراً</option><option value="high">الأعلى سعراً</option></select></div><div class="grid" id="g"></div>`;
  $('#so').value=sort;
- const draw=()=>{let l=P.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q.trim().toLowerCase()));
+ const draw=()=>{let l=P.filter(p=>(!onlyFav||fav.includes(p.id))&&(!cat||p.category===cat)&&p.name.toLowerCase().includes(q.trim().toLowerCase()));
   if(sort!=='new')l=[...l].sort((a,b)=>sort==='low'?a.price-b.price:b.price-a.price);
-  $('#g').innerHTML=l.map(p=>`<div class="card"><a href="#/p/${+p.id}">${img(p.thumb,p.name)}<p class="nm">${esc(p.name)}</p><p>${price(p)}</p>${p.stock?'':'<p class="mute">نفد المخزون</p>'}</a><button class="sh" data-s="${+p.id}" aria-label="مشاركة">${SH}</button>${p.old_price>p.price?`<span class="off">-${Math.round(100-p.price*100/p.old_price)}%</span>`:''}</div>`).join('')||'<p class="mute">لا توجد منتجات.</p>';
-  app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>share(P.find(p=>p.id==b.dataset.s)))};
- $('#q').oninput=e=>{q=e.target.value;draw()};$('#so').onchange=e=>{sort=e.target.value;draw()};
- app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;list()});draw();
+  $('#g').innerHTML=l.map(p=>`<div class="card"><a href="#/p/${+p.id}">${img(p.thumb,p.name)}<p class="nm">${esc(p.name)}</p><p>${price(p)}</p>${p.stock?'':'<p class="mute">نفد المخزون</p>'}</a><div class="act"><button class="add" data-add="${+p.id}" ${p.stock?'':'disabled'}>أضف إلى السلة</button><button class="sh ${fav.includes(p.id)?'on':''}" data-f="${+p.id}" aria-label="المفضلة" aria-pressed="${fav.includes(p.id)}">${HT}</button><button class="sh" data-s="${+p.id}" aria-label="مشاركة">${SH}</button></div>${p.old_price>p.price?`<span class="off">-${Math.round(100-p.price*100/p.old_price)}%</span>`:''}</div>`).join('')||'<p class="mute">لا توجد منتجات.</p>';
+  const by=(k,fn)=>app.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>fn(P.find(p=>p.id==b.dataset[k]),b));
+  by('s',share);
+  by('f',p=>{fav=fav.includes(p.id)?fav.filter(x=>x!==p.id):[...fav,p.id];save('fav',fav);draw()});
+  by('add',(p,b)=>{if(p.options?.length)return location.hash='#/p/'+p.id;
+   const x=cart.find(c=>c.id===p.id&&!c.option);x?x.qty=Math.min(x.qty+1,p.stock,99):cart.push({id:p.id,name:p.name,price:p.price,thumb:p.thumb,stock:p.stock,option:'',qty:1});keep();b.textContent='أضيف إلى السلة'})};
+ $('#hq').oninput=e=>{q=e.target.value;draw()};$('#so').onchange=e=>{sort=e.target.value;draw()};
+ if(!onlyFav)$('#cta').onclick=()=>$('#ph').scrollIntoView({behavior:'smooth'});
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;list(onlyFav)});draw();
 }
 
 async function product(id,n){
@@ -144,7 +165,7 @@ function checkout(){
  <input name="name" placeholder="الاسم الكامل" aria-label="الاسم الكامل" required minlength="3" maxlength="80" autocomplete="name">
  <input name="phone" type="tel" placeholder="رقم الهاتف" aria-label="رقم الهاتف" required maxlength="20" autocomplete="tel">
  <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
- <select name="wilaya" required aria-label="الولاية"><option value="">اختر الولاية</option>${WIL.map((w,i)=>`<option value="${i+1}">${i+1} - ${w}</option>`).join('')}</select>
+ <select name="wilaya" required aria-label="الولاية"><option value="">اختر الولاية</option>${(lang==='ar'?WIL:WFR).map((w,i)=>`<option value="${i+1}">${i+1} - ${w}</option>`).join('')}</select>
  <select name="commune" required aria-label="البلدية"><option value="">اختر البلدية</option></select>
  <select name="delivery" aria-label="طريقة التوصيل"><option value="home">توصيل للمنزل</option><option value="desk">توصيل للمكتب</option></select>
  <input name="address" placeholder="العنوان (اختياري)" aria-label="العنوان" maxlength="200">
@@ -157,7 +178,7 @@ function checkout(){
   $('#go').disabled=!!el.wilaya.value&&d==null;
   $('#pay').hidden=el.payment.value!=='ccp';
   $('#pay').textContent=[S.ccp_name&&'الاسم: '+S.ccp_name,S.ccp_account&&'CCP: '+S.ccp_account+' مفتاح '+S.ccp_key,S.baridimob_rip&&'RIP: '+S.baridimob_rip,'سنتأكد من وصول المبلغ قبل الشحن.'].filter(Boolean).join('\n')};
- el.wilaya.onchange=()=>{el.commune.innerHTML='<option value="">اختر البلدية</option>'+(window.COMM[el.wilaya.value]||[]).map(c=>{const [fr,ar]=c.split('|');return `<option value="${esc(fr)}">${esc(ar||fr)}</option>`}).join('');sum()};
+ el.wilaya.onchange=()=>{el.commune.innerHTML='<option value="">اختر البلدية</option>'+(window.COMM[el.wilaya.value]||[]).map(c=>{const [fr,ar]=c.split('|');return `<option value="${esc(fr)}">${esc(lang==='ar'&&ar||fr)}</option>`}).join('');sum()};
  el.delivery.onchange=el.payment.onchange=sum;sum();
  el.coupon.onchange=async()=>{const c=el.coupon.value.trim();const {data}=c?await db.rpc('check_coupon',{p_code:c}):{data:0};off=+data||0;$('#msg').textContent=c&&!off?'كود التخفيض غير صالح':'';sum()};
  f.onsubmit=async e=>{e.preventDefault();$('#go').disabled=true;$('#msg').textContent='';
@@ -176,13 +197,13 @@ function track(){
 }
 
 function route(){
- const h=location.hash,n=++nav;scrollTo(0,0);$('#dlg').close();$('#goback').hidden=!h||h==='#/';
+ const h=location.hash,n=++nav;scrollTo(0,0);setDir();$('#dlg').close();$('#goback').hidden=!h||h==='#/';
  document.querySelectorAll('#bar a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===(h||'#/')));
  if(h.startsWith('#/p/'))product(+h.slice(4),n);
  else if(h==='#/cart')cartView();else if(h==='#/checkout')checkout();else if(h==='#/track')track();
  else if(h==='#/returns')app.innerHTML=`<h1>سياسة الإرجاع</h1><p class="pre">${esc(S.return_policy||'لم تُنشر بعد.')}</p>`;
  else if(h.startsWith('#/admin'))openAdmin();
- else list();
+ else if(h==='#/fav')list(true);else list();
 }
 
 function openAdmin(){if(window.admin)return admin();const s=document.createElement('script');s.src='admin.js';s.onload=()=>admin();document.head.append(s)}
@@ -192,6 +213,33 @@ function pixels(){
  if(/^[A-Z0-9]{10,30}$/i.test(S.tiktok_pixel)){const t=window.ttq=[];window.TiktokAnalyticsObject='ttq';t._i={[S.tiktok_pixel]:[]};t._t={[S.tiktok_pixel]:+new Date};t._o={};for(const m of ['page','track'])t[m]=(...a)=>t.push([m,...a]);const s=document.createElement('script');s.async=true;s.src='https://analytics.tiktok.com/i18n/pixel/events.js?sdkid='+S.tiktok_pixel+'&lib=ttq';document.head.append(s);t.page()}
 }
 
+const TR={
+'الدفع عند الاستلام':['Paiement à la livraison','Cash on delivery'],'ابحث عن منتج':['Rechercher un produit','Search products'],'المفضلة':['Favoris','Favourites'],'تتبع الطلب':['Suivre la commande','Track order'],'تتبع طلبي':['Suivi','Track'],'الإدارة':['Administration','Admin'],'السلة':['Panier','Cart'],'المظهر الداكن':['Mode sombre','Dark mode'],'الرئيسية':['Accueil','Home'],'رجوع':['Retour','Back'],
+'تشكيلة جديدة':['Nouvelle collection','New collection'],'حقائب وساعات ونظارات وإكسسوارات':['Sacs, montres, lunettes et accessoires','Bags, watches, glasses and accessories'],'تسوق الآن':['Acheter maintenant','Shop now'],'الكل':['Tout','All'],'المنتجات':['Produits','Products'],'الترتيب':['Trier','Sort'],'الأحدث':['Plus récents','Newest'],'الأقل سعراً':['Prix croissant','Lowest price'],'الأعلى سعراً':['Prix décroissant','Highest price'],
+'نفد المخزون':['Rupture de stock','Out of stock'],'أضف إلى السلة':['Ajouter au panier','Add to cart'],'أضيف إلى السلة':['Ajouté au panier','Added to cart'],'مشاركة':['Partager','Share'],'مشاركة المنتج':['Partager le produit','Share product'],'لا توجد منتجات.':['Aucun produit.','No products.'],'المنتج غير متوفر.':['Produit indisponible.','Product unavailable.'],'الكمية':['Quantité','Quantity'],'اشترِ الآن':['Commander','Buy now'],'هذا الخيار نفد':['Option épuisée','This option is sold out'],'قد يعجبك أيضاً':['Vous aimerez aussi','You may also like'],'جارٍ التحميل…':['Chargement…','Loading…'],
+'السلة فارغة.':['Votre panier est vide.','Your cart is empty.'],'تصفح المنتجات':['Voir les produits','Browse products'],'حذف':['Supprimer','Remove'],'إتمام الطلب':['Commander','Checkout'],'معلومات الطلب':['Informations de commande','Order details'],'الاسم الكامل':['Nom complet','Full name'],'رقم الهاتف':['Numéro de téléphone','Phone number'],'اختر الولاية':['Choisir la wilaya','Choose wilaya'],'اختر البلدية':['Choisir la commune','Choose commune'],'طريقة التوصيل':['Mode de livraison','Delivery method'],'توصيل للمنزل':['Livraison à domicile','Home delivery'],'توصيل للمكتب':['Retrait au bureau','Desk pickup'],'العنوان (اختياري)':['Adresse (facultatif)','Address (optional)'],'العنوان':['Adresse','Address'],'الدفع':['Paiement','Payment'],'كود التخفيض (اختياري)':['Code promo (facultatif)','Discount code (optional)'],'كود التخفيض':['Code promo','Discount code'],'التوصيل':['Livraison','Delivery'],'غير متاح':['Indisponible','Unavailable'],'التخفيض':['Remise','Discount'],'الإجمالي':['Total','Total'],'تأكيد الطلب':['Confirmer la commande','Place order'],
+'تم استلام طلبك':['Commande reçue','Order received'],'رقم الطلب:':['N° de commande :','Order number:'],'رقم الطلب':['N° de commande','Order number'],'الإجمالي:':['Total :','Total:'],'احتفظ برقم الطلب لتتبعه.':['Gardez ce numéro pour le suivi.','Keep this number to track your order.'],'أكد عبر واتساب':['Confirmer via WhatsApp','Confirm on WhatsApp'],'العودة للمتجر':['Retour à la boutique','Back to store'],'بحث':['Rechercher','Search'],
+'الحالة: قيد المراجعة':['Statut : en cours de vérification','Status: under review'],'الحالة: مؤكد':['Statut : confirmée','Status: confirmed'],'الحالة: في الطريق':['Statut : en route','Status: on the way'],'الحالة: تم التسليم':['Statut : livrée','Status: delivered'],'الحالة: مرتجع':['Statut : retournée','Status: returned'],'الحالة: ملغي':['Statut : annulée','Status: cancelled'],'لم نجد طلباً بهذه المعلومات':['Aucune commande trouvée','No order found'],'تعذر الاتصال':['Connexion impossible','Connection failed'],
+'اكتب الاسم الكامل':['Saisissez votre nom complet','Enter your full name'],'رقم الهاتف غير صحيح (مثال 0550123456)':['Numéro invalide (ex. 0550123456)','Invalid number (e.g. 0550123456)'],'التوصيل غير متاح لهذه الولاية بهذه الطريقة':['Livraison indisponible pour cette wilaya','Delivery unavailable for this wilaya'],'الكمية المطلوبة غير متوفرة':['Quantité indisponible','Quantity not available'],'وصلت للحد الأقصى من الطلبات اليوم':['Limite de commandes atteinte','Daily order limit reached'],'طريقة الدفع غير متاحة':['Paiement indisponible','Payment unavailable'],'كود التخفيض غير صالح':['Code promo invalide','Invalid discount code'],'تعذر قبول الطلب، اتصل بالمتجر':['Commande refusée, contactez la boutique','Order refused, contact the store'],'تعذر إرسال الطلب، تحقق من الاتصال وحاول مجدداً':['Échec de l’envoi, réessayez','Could not send, please try again'],'تعذر تحميل المتجر. تحقق من الاتصال ثم حدّث الصفحة.':['Chargement impossible. Actualisez la page.','Could not load. Refresh the page.'],
+'سياسة الإرجاع':['Politique de retour','Return policy'],'لم تُنشر بعد.':['Pas encore publiée.','Not published yet.'],'واتساب':['WhatsApp','WhatsApp'],'تيليغرام':['Telegram','Telegram'],'فيسبوك':['Facebook','Facebook'],'نسخ الرابط':['Copier le lien','Copy link'],'تم نسخ الرابط':['Lien copié','Link copied'],'تطبيقات أخرى':['Autres applications','More apps'],'إغلاق':['Fermer','Close']};
+function trNode(n){
+ const i=lang==='fr'?0:1;
+ if(n.nodeType===3){let v=n.nodeValue,t=v.trim();if(!t)return;let r=TR[t]?.[i];
+  if(!r){const k=Object.keys(TR).find(k=>k.endsWith(':')&&t.startsWith(k));if(k)r=TR[k][i]+t.slice(k.length);else if(t.startsWith('مشاركة: '))r=TR['مشاركة'][i]+t.slice(6)}
+  let out=r?v.replace(t,r):v;out=out.replace(/(\d) د\.ج/g,'$1 DA');if(out!==v)n.nodeValue=out;return}
+ if(n.nodeType!==1||n.matches('script,style,#lang,.nm,.pre:not(#pay)'))return;
+ for(const a of ['placeholder','aria-label']){const v=n.getAttribute(a);if(v&&TR[v])n.setAttribute(a,TR[v][i])}
+ n.childNodes.forEach(trNode);
+}
+const isAdmin=()=>location.hash.startsWith('#/admin');
+const setDir=()=>{const ar=lang==='ar'||isAdmin();document.documentElement.dir=ar?'rtl':'ltr';document.documentElement.lang=ar?'ar':lang};
+new MutationObserver(ms=>{if(lang==='ar'||isAdmin())return;ms.forEach(m=>m.type==='characterData'?trNode(m.target):m.addedNodes.forEach(trNode))}).observe(document.body,{childList:true,subtree:true,characterData:true});
+$('#lang').value=lang;$('#lang').onchange=e=>{save('lang',e.target.value);location.reload()};
+const theme=t=>document.documentElement.dataset.theme=t;
+theme(load('theme',matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
+$('#th').onclick=()=>{const t=document.documentElement.dataset.theme==='dark'?'light':'dark';theme(t);save('theme',t)};
+setDir();if(lang!=='ar'&&!isAdmin())trNode(document.body);
+
 (async()=>{
  badge();
  try{
@@ -199,11 +247,11 @@ function pixels(){
   db=supabase.createClient(CFG.url,CFG.key);
   if(recover){await db.auth.getSession();window.RECOVER=true;location.hash='#/admin'}
   const [s,f,p]=await Promise.all([db.from('settings').select('*').eq('id',1).single(),db.from('delivery_fees').select('*'),
-   db.from('products').select('id,name,category,price,old_price,stock,thumb').eq('hidden',false).order('id',{ascending:false})]);
+   db.from('products').select('id,name,category,price,old_price,stock,thumb,options').eq('hidden',false).order('id',{ascending:false})]);
   if(s.error||f.error||p.error)throw s.error||f.error||p.error;
   S=s.data;FEES=f.data;P=p.data;save('list',P);
   $('#sn').textContent=document.title=S.store_name;
-  $('#ft').innerHTML=`<a href="#/returns">سياسة الإرجاع</a>${S.phone?`<a href="tel:${esc(S.phone)}">${esc(S.phone)}</a>`:''}${S.whatsapp?`<a href="https://wa.me/${esc(S.whatsapp.replace(/\D/g,''))}">واتساب</a>`:''}`;
+  $('#ft').innerHTML=`<a href="#/">المنتجات</a><a href="#/track">تتبع الطلب</a><span>الدفع عند الاستلام</span><a href="#/returns">سياسة الإرجاع</a>${S.phone?`<a href="tel:${esc(S.phone)}">${esc(S.phone)}</a>`:''}${S.whatsapp?`<a href="https://wa.me/${esc(S.whatsapp.replace(/\D/g,''))}">واتساب</a>`:''}`;
   $('#goback').onclick=()=>nav>1?history.back():location.hash='#/';
   onhashchange=route;route();pixels();
  }catch(e){app.innerHTML='<p>تعذر تحميل المتجر. تحقق من الاتصال ثم حدّث الصفحة.</p>'}

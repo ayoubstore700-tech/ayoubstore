@@ -149,11 +149,14 @@ async function settings(v){
  v.innerHTML=`<form id="sf">${Object.entries(F).map(([k,t])=>`<label>${t}<input name="${k}" value="${esc(s[k])}"></label>`).join('')}<label>مبلغ تحصيل NOEST<select name="cod_mode">${opts({total:'الإجمالي (مع التوصيل)',products:'المنتجات فقط'},s.cod_mode)}</select></label><label>سياسة الإرجاع<textarea name="return_policy" rows="4">${esc(s.return_policy)}</textarea></label><button>حفظ</button></form>
  <h2>المفاتيح السرية</h2><form id="kf">${Object.entries(K).map(([k,t])=>`<input name="${k}" type="password" autocomplete="off" placeholder="${t}${keys.includes(k)?' (محفوظ)':''}">`).join('')}<button>حفظ المفاتيح</button></form>
  <h2>أكواد التخفيض</h2><form id="cf"><input name="code" placeholder="الكود (أحرف لاتينية وأرقام)" required pattern="[A-Za-z0-9]{3,20}"><input name="percent" type="number" min="1" max="90" placeholder="النسبة %" required><label>ينتهي في (اختياري)<input name="expires" type="date"></label><button>إضافة</button></form><div id="cl"></div>
+ <h2>صورة الواجهة</h2><input id="hi" type="file" accept="image/*"><div class="acts"><button class="alt" id="hx">إزالة الصورة</button></div>
  <h2>الحساب والنسخ</h2><div class="acts"><button class="alt" id="bk">نسخة احتياطية</button><button class="alt" id="pw">تغيير كلمة السر</button><button class="alt" id="out">خروج</button></div>`;
  $('#sf').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.free_over=+d.free_over||0;ok(await db.from('settings').update(d).eq('id',1));Object.assign(S,d);say('تم الحفظ')};
  $('#kf').onsubmit=async e=>{e.preventDefault();for(const [k,val] of new FormData(e.target))if(val.trim())ok(await db.rpc('set_secret',{p_key:k,p_value:val.trim()}));say('تم الحفظ');admin()};
  $('#bk').onclick=async()=>{const out={};for(const t of ['settings','products','product_costs','delivery_fees','orders','blocked_phones']){out[t]=[];for(let i=0;;i+=1000){const r=ok(await db.from(t).select('*').range(i,i+999));out[t].push(...r);if(r.length<1000)break}}down('backup.json',JSON.stringify(out),'application/json')};
  $('#pw').onclick=newPass;
+ const hero=async u=>{ok(await db.from('settings').update({hero_image:u}).eq('id',1));S.hero_image=u;say('تم الحفظ')};
+ $('#hi').onchange=async e=>{if(e.target.files[0])await hero(await upload(e.target.files[0],1600))};$('#hx').onclick=()=>hero('');
  $('#cf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements;ok(await db.from('coupons').insert({code:f.code.value.toUpperCase(),percent:+f.percent.value,expires:f.expires.value||null}));admin()};
  $('#cl').innerHTML=ok(await db.from('coupons').select('*')).map(c=>`<div class="row"><span>${esc(c.code)} - ${+c.percent}% ${esc(c.expires||'')}</span><button class="alt" data-c="${esc(c.code)}">حذف</button></div>`).join('');
  all('[data-c]').forEach(b=>b.onclick=async()=>{ok(await db.from('coupons').delete().eq('code',b.dataset.c));admin()});

@@ -57,7 +57,7 @@ async function orders(v){
    <select class="st">${opts(AS,o.status)}</select><input class="nt" placeholder="ملاحظة" value="${esc(o.note)}">
    <div class="acts"><a class="btn alt" href="tel:${esc(o.phone)}">اتصال</a><a class="btn alt" target="_blank" rel="noopener" href="${esc(wa)}">واتساب</a><button class="alt" data-a="na">لم يرد</button>
    ${o.payment==='ccp'&&!o.payment_confirmed?'<button data-a="pay">وصل المبلغ</button>':''}${o.status==='confirmed'&&!o.tracking?'<button data-a="ship">إرسال إلى NOEST</button>':''}${o.tracking&&!o.validated?'<button data-a="val">تصديق NOEST</button><button class="alt" data-a="del">إلغاء الطرد</button>':''}
-   <button class="alt" data-a="blk">${B.has(o.phone)?'فك الحظر':'حظر الرقم'}</button></div></div>`}).join('')||'<p>لا توجد طلبات.</p>';
+   ${o.status==='cancelled'?'<button class="alt" data-a="rm">حذف الطلب</button>':''}<button class="alt" data-a="blk">${B.has(o.phone)?'فك الحظر':'حظر الرقم'}</button></div></div>`}).join('')||'<p>لا توجد طلبات.</p>';
   all('#ol .box').forEach(box=>{const o=O.find(x=>x.id==box.dataset.id);
    const upd=async d=>{ok(await db.from('orders').update(d).eq('id',o.id));await loadOrders();draw()};
    box.querySelector('.st').onchange=e=>upd({status:e.target.value});
@@ -69,6 +69,7 @@ async function orders(v){
     if(a==='blk'){ok(B.has(o.phone)?await db.from('blocked_phones').delete().eq('phone',o.phone):await db.from('blocked_phones').insert({phone:o.phone}));await loadOrders();draw()}
     if(a==='ship')await ship(o);
     if(a==='val')await validate(o.id);
+    if(a==='rm'&&confirm('حذف الطلب نهائياً؟')){ok(await db.from('orders').delete().eq('id',o.id));await loadOrders();draw()}
     if(a==='del'&&confirm('حذف الطرد من NOEST؟')){const r=ok(await db.rpc('noest_cancel',{p_id:o.id}));if(!r.ok)say(r.msg);await loadOrders();draw()}
    }finally{b.disabled=false}});
   });

@@ -36,9 +36,13 @@ async function loadOrders(){
 async function home(v){
  await loadOrders();
  const c=s=>O.filter(o=>o.status===s).length,done=O.filter(o=>o.status==='delivered');
- const profit=done.reduce((a,o)=>a+o.items.reduce((b,i)=>b+(i.cost==null?0:(i.price-i.cost)*i.qty),0),0);
+ const profit=done.reduce((a,o)=>a-(o.discount||0)+o.items.reduce((b,i)=>b+(i.cost==null?0:(i.price-i.cost)*i.qty),0),0);
+ const L=ok(await db.from('products').select('name,stock').lte('stock',3));
+ const top={};done.forEach(o=>o.items.forEach(i=>top[i.name]=(top[i.name]||0)+i.qty));
  const w={};O.forEach(o=>{if(['delivered','returned'].includes(o.status)){w[o.wilaya]??=[0,0];w[o.wilaya][o.status==='returned'?1:0]++}});
  v.innerHTML=`<div class="grid">${[['طلبات جديدة',c('new')],['للمتابعة',c('no_answer')+c('postponed')],['للشحن',c('confirmed')],['مداخيل المسلَّم',DA(done.reduce((a,o)=>a+o.subtotal,0))],['ربح تقديري',DA(profit)]].map(x=>`<div class="box"><p class="mute">${x[0]}</p><h2>${x[1]}</h2></div>`).join('')}</div>
+ <h2>الأكثر مبيعاً</h2>${Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,q])=>`<p>${esc(n)}: ${q}</p>`).join('')||'<p class="mute">لا توجد مبيعات بعد.</p>'}
+ <h2>مخزون منخفض</h2>${L.map(p=>`<p>${esc(p.name)}: ${p.stock}</p>`).join('')||'<p class="mute">لا يوجد.</p>'}
  <h2>الإرجاع حسب الولاية</h2>${Object.entries(w).map(([k,[d,r]])=>`<p>${WIL[k-1]||k}: ${Math.round(r*100/(d+r))}% (${r} من ${d+r})</p>`).join('')||'<p class="mute">لا توجد بيانات بعد.</p>'}<p class="mute">الحساب على آخر 1000 طلب. الربح للمنتجات التي لها ثمن شراء فقط.</p>`;
 }
 
@@ -144,11 +148,15 @@ async function settings(v){
  const K={tg_token:'توكن بوت تيليغرام',tg_chat:'Chat ID',noest_token:'NOEST API Token',noest_guid:'NOEST User GUID'};
  v.innerHTML=`<form id="sf">${Object.entries(F).map(([k,t])=>`<label>${t}<input name="${k}" value="${esc(s[k])}"></label>`).join('')}<label>مبلغ تحصيل NOEST<select name="cod_mode">${opts({total:'الإجمالي (مع التوصيل)',products:'المنتجات فقط'},s.cod_mode)}</select></label><label>سياسة الإرجاع<textarea name="return_policy" rows="4">${esc(s.return_policy)}</textarea></label><button>حفظ</button></form>
  <h2>المفاتيح السرية</h2><form id="kf">${Object.entries(K).map(([k,t])=>`<input name="${k}" type="password" autocomplete="off" placeholder="${t}${keys.includes(k)?' (محفوظ)':''}">`).join('')}<button>حفظ المفاتيح</button></form>
+ <h2>أكواد التخفيض</h2><form id="cf"><input name="code" placeholder="الكود (أحرف لاتينية وأرقام)" required pattern="[A-Za-z0-9]{3,20}"><input name="percent" type="number" min="1" max="90" placeholder="النسبة %" required><label>ينتهي في (اختياري)<input name="expires" type="date"></label><button>إضافة</button></form><div id="cl"></div>
  <h2>الحساب والنسخ</h2><div class="acts"><button class="alt" id="bk">نسخة احتياطية</button><button class="alt" id="pw">تغيير كلمة السر</button><button class="alt" id="out">خروج</button></div>`;
  $('#sf').onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.free_over=+d.free_over||0;ok(await db.from('settings').update(d).eq('id',1));Object.assign(S,d);say('تم الحفظ')};
  $('#kf').onsubmit=async e=>{e.preventDefault();for(const [k,val] of new FormData(e.target))if(val.trim())ok(await db.rpc('set_secret',{p_key:k,p_value:val.trim()}));say('تم الحفظ');admin()};
  $('#bk').onclick=async()=>{const out={};for(const t of ['settings','products','product_costs','delivery_fees','orders','blocked_phones']){out[t]=[];for(let i=0;;i+=1000){const r=ok(await db.from(t).select('*').range(i,i+999));out[t].push(...r);if(r.length<1000)break}}down('backup.json',JSON.stringify(out),'application/json')};
  $('#pw').onclick=newPass;
+ $('#cf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements;ok(await db.from('coupons').insert({code:f.code.value.toUpperCase(),percent:+f.percent.value,expires:f.expires.value||null}));admin()};
+ $('#cl').innerHTML=ok(await db.from('coupons').select('*')).map(c=>`<div class="row"><span>${esc(c.code)} - ${+c.percent}% ${esc(c.expires||'')}</span><button class="alt" data-c="${esc(c.code)}">حذف</button></div>`).join('');
+ all('[data-c]').forEach(b=>b.onclick=async()=>{ok(await db.from('coupons').delete().eq('code',b.dataset.c));admin()});
  $('#out').onclick=async()=>{await db.auth.signOut();location.hash='#/'};
 }
 })();

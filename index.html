@@ -114,8 +114,11 @@ async function product(id,n){
   option:[...document.querySelectorAll('.opt')].map(s=>s.dataset.n+': '+s.value).join('، ').slice(0,60),
   qty:Math.max(1,Math.min(parseInt($('#qty').value)||1,p.stock,99))});
  if(!p.stock)return;
- $('#add').onclick=()=>{const i=item(),x=cart.find(c=>c.id===i.id&&c.option===i.option);x?x.qty=Math.min(x.qty+i.qty,p.stock,99):cart.push(i);keep();$('#msg').textContent='أضيف إلى السلة'};
- $('#now').onclick=()=>{buy=[item()];location.hash='#/checkout'};
+ const vs=Object.keys(p.variants||{}).length,left=()=>vs?p.variants[item().option]||0:p.stock;
+ const check=()=>{const n=left();$('#add').disabled=$('#now').disabled=!n;$('#msg').textContent=n?'':'هذا الخيار نفد'};
+ document.querySelectorAll('.opt').forEach(s=>s.onchange=check);check();
+ $('#add').onclick=()=>{const i=item();i.qty=Math.min(i.qty,left());const x=cart.find(c=>c.id===i.id&&c.option===i.option);x?x.qty=Math.min(x.qty+i.qty,left(),99):cart.push(i);keep();$('#msg').textContent='أضيف إلى السلة'};
+ $('#now').onclick=()=>{const i=item();i.qty=Math.min(i.qty,left());buy=[i];location.hash='#/checkout'};
 }
 
 function cartView(){

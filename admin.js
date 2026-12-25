@@ -44,7 +44,7 @@ async function home(v){
 
 async function orders(v){
  await loadOrders();
- v.innerHTML=`<input id="of" type="search" placeholder="اسم أو هاتف أو رقم طلب" value="${esc(find)}"><select id="os"><option value="">كل الحالات</option>${opts(AS,flt)}</select><div class="acts"><button class="alt" id="csv">تصدير CSV</button></div><div id="ol"></div>`;
+ v.innerHTML=`<input id="of" type="search" placeholder="اسم أو هاتف أو رقم طلب" value="${esc(find)}"><select id="os"><option value="">كل الحالات</option>${opts(AS,flt)}</select><div class="acts"><button class="alt" id="csv">تصدير CSV</button><button class="alt" id="sync">تحديث من NOEST</button></div><div id="ol"></div>`;
  const draw=()=>{
   $('#ol').innerHTML=O.filter(o=>(!flt||o.status===flt)&&(o.name+o.phone+o.order_no).toLowerCase().includes(find.toLowerCase())).slice(0,100).map(o=>{
    const h=O.filter(x=>x.phone===o.phone&&x.id!==o.id),open=h.filter(x=>['new','no_answer','postponed','confirmed'].includes(x.status)).length;
@@ -56,7 +56,7 @@ async function orders(v){
    <p class="mute">محاولات الاتصال: ${o.attempts}${o.tracking?` | التتبع: ${esc(o.tracking)}`:''}</p>
    <select class="st">${opts(AS,o.status)}</select><input class="nt" placeholder="ملاحظة" value="${esc(o.note)}">
    <div class="acts"><a class="btn alt" href="tel:${esc(o.phone)}">اتصال</a><a class="btn alt" target="_blank" rel="noopener" href="${esc(wa)}">واتساب</a><button class="alt" data-a="na">لم يرد</button>
-   ${o.payment==='ccp'&&!o.payment_confirmed?'<button data-a="pay">وصل المبلغ</button>':''}${o.status==='confirmed'&&!o.tracking?'<button data-a="ship">إرسال إلى NOEST</button>':''}${o.tracking&&!o.validated?'<button data-a="val">تصديق NOEST</button>':''}
+   ${o.payment==='ccp'&&!o.payment_confirmed?'<button data-a="pay">وصل المبلغ</button>':''}${o.status==='confirmed'&&!o.tracking?'<button data-a="ship">إرسال إلى NOEST</button>':''}${o.tracking&&!o.validated?'<button data-a="val">تصديق NOEST</button><button class="alt" data-a="del">إلغاء الطرد</button>':''}
    <button class="alt" data-a="blk">${B.has(o.phone)?'فك الحظر':'حظر الرقم'}</button></div></div>`}).join('')||'<p>لا توجد طلبات.</p>';
   all('#ol .box').forEach(box=>{const o=O.find(x=>x.id==box.dataset.id);
    const upd=async d=>{ok(await db.from('orders').update(d).eq('id',o.id));await loadOrders();draw()};
@@ -69,6 +69,7 @@ async function orders(v){
     if(a==='blk'){ok(B.has(o.phone)?await db.from('blocked_phones').delete().eq('phone',o.phone):await db.from('blocked_phones').insert({phone:o.phone}));await loadOrders();draw()}
     if(a==='ship')await ship(o);
     if(a==='val')await validate(o.id);
+    if(a==='del'&&confirm('حذف الطرد من NOEST؟')){const r=ok(await db.rpc('noest_cancel',{p_id:o.id}));if(!r.ok)say(r.msg);await loadOrders();draw()}
    }finally{b.disabled=false}});
   });
  };
@@ -83,6 +84,7 @@ async function orders(v){
    if(r.ok)break;commune=prompt(r.msg);if(!commune)return}
   await validate(o.id);
  };
+ $('#sync').onclick=async()=>{const k=ok(await db.rpc('noest_sync'));say('تحدّثت '+k+' طلبات');await loadOrders();draw()};
  $('#of').oninput=e=>{find=e.target.value;draw()};$('#os').onchange=e=>{flt=e.target.value;draw()};
  $('#csv').onclick=()=>down('orders.csv','\ufeff'+[['رقم','تاريخ','اسم','هاتف','ولاية','بلدية','منتجات','الإجمالي','الحالة','تتبع'],...O.map(o=>[o.order_no,o.created_at,o.name,o.phone,o.wilaya,o.commune,o.items.map(i=>i.name+' x'+i.qty).join(' + '),o.total,AS[o.status],o.tracking])].map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
  draw();
@@ -99,9 +101,11 @@ async function products(v){
   const opt=(p.options||[]).map(o=>o.name+': '+o.values.join(', ')).join('\n');
   v.innerHTML=`<form id="pf"><label>الاسم<input name="name" required maxlength="150" value="${esc(p.name)}"></label><label>التصنيف<input name="category" value="${esc(p.category)}"></label><label>الوصف<textarea name="description" rows="4">${esc(p.description)}</textarea></label>
   <label>السعر<input name="price" type="number" min="1" required value="${esc(p.price)}"></label><label>السعر القديم<input name="old_price" type="number" min="1" value="${esc(p.old_price)}"></label><label>ثمن الشراء (لا يراه الزبون)<input name="cost" type="number" min="0" value="${esc(C[p.id])}"></label><label>المخزون<input name="stock" type="number" min="0" required value="${esc(p.stock??1)}"></label>
-  <label>الخيارات (سطر لكل خيار، مثال: اللون: أسود, ذهبي)<textarea name="opt" rows="2">${esc(opt)}</textarea></label><label>صور جديدة (تعوض القديمة)<input name="pics" type="file" accept="image/*" multiple></label><label><input name="hidden" type="checkbox" style="width:auto" ${p.hidden?'checked':''}> إخفاء</label>
+  <label>الخيارات (سطر لكل خيار، مثال: اللون: أسود, ذهبي)<textarea name="opt" rows="2">${esc(opt)}</textarea></label><label>مخزون كل خيار (اختياري)<textarea name="vars" rows="4">${esc(Object.entries(p.variants||{}).map(([k,n])=>k+' = '+n).join('\n'))}</textarea></label><button type="button" class="alt" id="gen">ولّد الأسطر من الخيارات</button><label>صور جديدة (تعوض القديمة)<input name="pics" type="file" accept="image/*" multiple></label><label><input name="hidden" type="checkbox" style="width:auto" ${p.hidden?'checked':''}> إخفاء</label>
   <div class="row"><button>حفظ</button><a class="btn alt" id="back">رجوع</a>${p.id?'<button type="button" class="alt" id="del">حذف المنتج</button>':''}</div></form>`;
   $('#back').onclick=()=>admin();
+  const parse=t=>t.split('\n').map(l=>{const [n,...r]=l.split(':');return{name:n.trim(),values:r.join(':').split(/[,،]/).map(x=>x.trim()).filter(Boolean)}}).filter(o=>o.name&&o.values.length);
+  $('#gen').onclick=()=>{const f=$('#pf').elements,c=parse(f.opt.value).reduce((a,o)=>a.flatMap(x=>o.values.map(v=>[...x,o.name+': '+v])),[[]]);f.vars.value=c[0].length?c.map(x=>x.join('، ').slice(0,60)+' = 0').join('\n'):''};
   if(p.id)$('#del').onclick=async()=>{
    if(!confirm('حذف المنتج نهائياً؟ الطلبات السابقة تبقى محفوظة.'))return;
    ok(await db.from('products').delete().eq('id',p.id));
@@ -111,7 +115,9 @@ async function products(v){
   };
   $('#pf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,btn=e.submitter;btn.disabled=true;try{
    const d={name:f.name.value.trim(),category:f.category.value.trim(),description:f.description.value,price:+f.price.value,old_price:+f.old_price.value||null,stock:+f.stock.value,hidden:f.hidden.checked,
-    options:f.opt.value.split('\n').map(l=>{const [n,...r]=l.split(':');return{name:n.trim(),values:r.join(':').split(/[,،]/).map(x=>x.trim()).filter(Boolean)}}).filter(o=>o.name&&o.values.length)};
+    options:parse(f.opt.value)};
+   d.variants=Object.fromEntries(f.vars.value.split('\n').map(l=>l.split('=')).filter(x=>x.length===2&&x[0].trim()).map(([k,n])=>[k.trim(),Math.max(0,parseInt(n)||0)]));
+   const vals=Object.values(d.variants);if(vals.length)d.stock=vals.reduce((a,n)=>a+n,0);
    const files=[...f.pics.files].slice(0,6);
    if(files.length){d.images=[];for(const x of files)d.images.push(await upload(x,1100));d.thumb=await upload(files[0],360)}
    const q=db.from('products'),row=ok(await(p.id?q.update(d).eq('id',p.id):q.insert(d)).select('id').single());

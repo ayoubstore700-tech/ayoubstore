@@ -80,8 +80,11 @@ footer{display:block;max-width:none;padding:0;background:var(--card);color:var(-
 .hero.has>div:first-child{position:relative;z-index:1;align-self:flex-end;width:100%}
 [dir=rtl] .hero.has>div:first-child{direction:rtl}
 @media(min-width:720px){.hero.has::after{background:linear-gradient(90deg,#000 0,#000d 32%,#0000 68%)}.hero.has>div:first-child{align-self:center;max-width:460px;padding:40px}}
+.top{justify-content:flex-end}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}.hrow .cta{margin:0}
+.pill{border:1px solid #d9a441;border-radius:24px;padding:8px 16px;font-size:14px;font-weight:600;color:#f3cf85;background:#0008}
 </style></head><body>
-<header><div class="top"><span>الدفع عند الاستلام</span><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="th" class="ib" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg></button></div>
+<header><div class="top"><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="th" class="ib" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg></button></div>
 <div class="nv"><a class="brand" href="#/"><img src="logo.png" alt=""><b id="sn">AYOUB STORE</b></a><input id="hq" type="search" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج">
 <span class="icons"><a class="ib" href="#/fav" aria-label="المفضلة"><svg viewBox="0 0 24 24"><path d="M12 20s-8-5-8-11a4 4 0 0 1 8-2 4 4 0 0 1 8 2c0 6-8 11-8 11z"/></svg></a><a class="ib" href="#/track" aria-label="تتبع الطلب"><svg viewBox="0 0 24 24"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/></svg></a><a class="ib" href="#/admin" aria-label="الإدارة"><svg viewBox="0 0 24 24"><path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-5 4-7 8-7s7 2 8 7"/></svg></a><a class="ib" href="#/cart" aria-label="السلة"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h10L20 7H6M9 20h.1M17 20h.1"/></svg><span id="cc"></span></a></span></div></header>
 
@@ -123,7 +126,7 @@ function share(p){
 
 function list(onlyFav){
  const cats=[...new Set(P.map(p=>p.category).filter(Boolean))];
- app.innerHTML=`${onlyFav?'<h1>المفضلة</h1>':`<section class="hero ${S.hero_image?'has':''}"><div><h1>تشكيلة جديدة</h1><p>حقائب وساعات ونظارات وإكسسوارات</p><button class="cta" id="cta">تسوق الآن</button></div>${S.hero_image?`<div class="slides">${S.hero_image.split('\n').map((u,i)=>`<img src="${esc(u)}" alt="" class="${i?'':'on'}" ${i?'loading="lazy"':''}>`).join('')}</div>`:''}</section>`}
+ app.innerHTML=`${onlyFav?'<h1>المفضلة</h1>':`<section class="hero ${S.hero_image?'has':''}"><div><h1>تشكيلة جديدة</h1><p>حقائب وساعات ونظارات وإكسسوارات</p><div class="hrow"><button class="cta" id="cta">تسوق الآن</button><span class="pill">الدفع عند الاستلام</span></div></div>${S.hero_image?`<div class="slides">${S.hero_image.split('\n').map((u,i)=>`<img src="${esc(u)}" alt="" class="${i?'':'on'}" ${i?'loading="lazy"':''}>`).join('')}</div>`:''}</section>`}
  <div class="chips">${['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'الكل'}</button>`).join('')}</div>
  <div class="row" id="ph"><h2>المنتجات</h2><select id="so" aria-label="الترتيب" style="width:auto"><option value="new">الأحدث</option><option value="low">الأقل سعراً</option><option value="high">الأعلى سعراً</option></select></div><div class="grid" id="g"></div>`;
  $('#so').value=sort;

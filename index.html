@@ -73,6 +73,13 @@ footer{display:block;max-width:none;padding:0;background:var(--card);color:var(-
 .ft a{display:block;padding:8px 0;color:var(--mute)}.ft a:hover{color:var(--gold)}.ft b{font-weight:600;display:block}
 .slides{display:grid;min-height:200px;overflow:hidden}
 .slides img{grid-area:1/1;opacity:0;transform:scale(1.06);transition:opacity .8s,transform 4.5s}.slides img.on{opacity:1;transform:scale(1)}
+.hero.has{display:flex;position:relative;direction:ltr;min-height:420px;align-items:flex-end;background:#000}
+.hero.has .slides{display:block;position:absolute;inset:0;width:100%;height:100%;align-self:stretch;min-height:0;padding:0}
+.hero.has .slides img{position:absolute;inset:0;width:100%;height:100%;max-height:none;min-height:0;object-fit:cover}
+.hero.has::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000e 0,#000b 40%,#0000 75%)}
+.hero.has>div:first-child{position:relative;z-index:1;align-self:flex-end;width:100%}
+[dir=rtl] .hero.has>div:first-child{direction:rtl}
+@media(min-width:720px){.hero.has::after{background:linear-gradient(90deg,#000 0,#000d 32%,#0000 68%)}.hero.has>div:first-child{align-self:center;max-width:460px;padding:40px}}
 </style></head><body>
 <header><div class="top"><span>الدفع عند الاستلام</span><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="th" class="ib" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg></button></div>
 <div class="nv"><a class="brand" href="#/"><img src="logo.png" alt=""><b id="sn">AYOUB STORE</b></a><input id="hq" type="search" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج">

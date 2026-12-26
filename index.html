@@ -67,6 +67,10 @@ header>div{padding-block:8px}.top{font-size:14px;border-bottom:1px solid var(--l
 .card .act{display:flex;gap:4px;padding-top:8px}.act .add{flex:1;padding:4px 8px;font-size:14px;min-height:44px}.act .sh{position:static;flex:none;border-radius:12px;background:var(--card);color:var(--text)}
 .sh.on svg{fill:currentColor;color:var(--gold)}.card .off{top:16px;inset-inline-start:16px}
 footer{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}footer a{display:block}
+footer{display:block;max-width:none;padding:0;background:var(--card);color:var(--text);border-top:2px solid #d9a441}
+.ft{max-width:1040px;margin:auto;padding:24px 16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.feat{border-bottom:1px solid var(--line)}.feat div{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.feat svg{color:var(--gold);flex:none}
+.ft a{display:block;padding:8px 0;color:var(--mute)}.ft a:hover{color:var(--gold)}.ft b{font-weight:600;display:block}
 </style></head><body>
 <header><div class="top"><span>الدفع عند الاستلام</span><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="th" class="ib" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg></button></div>
 <div class="nv"><a class="brand" href="#/"><img src="logo.png" alt=""><b id="sn">AYOUB STORE</b></a><input id="hq" type="search" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج">
@@ -201,19 +205,39 @@ function route(){
  document.querySelectorAll('#bar a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')===(h||'#/')));
  if(h.startsWith('#/p/'))product(+h.slice(4),n);
  else if(h==='#/cart')cartView();else if(h==='#/checkout')checkout();else if(h==='#/track')track();
- else if(h==='#/returns')app.innerHTML=`<h1>سياسة الإرجاع</h1><p class="pre">${esc(S.return_policy||'لم تُنشر بعد.')}</p>`;
+ else if(h==='#/returns')app.innerHTML=`<h1>سياسة الإرجاع</h1>${S.return_policy?`<p class="pre">${esc(S.return_policy)}</p>`:'<p>لم تُنشر بعد.</p>'}`;
  else if(h.startsWith('#/admin'))openAdmin();
- else if(h==='#/fav')list(true);else list();
+ else if(h==='#/fav')list(true);else if(/^#\/(about|contact|terms|privacy)$/.test(h))page(h.slice(2));else list();
 }
 
 function openAdmin(){if(window.admin)return admin();const s=document.createElement('script');s.src='admin.js';s.onload=()=>admin();document.head.append(s)}
+
+function footer(){
+ const ic=d=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,ln=(h,t)=>`<a href="#/${h}">${t}</a>`,
+  ext=(u,t)=>/^https:\/\//.test(u||'')?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:'';
+ $('#ft').innerHTML=`<div class="ft feat">${[['M3 6h18v12H3zM3 10h18','الدفع عند الاستلام'],['M3 7h11v10H3zM14 10h4l3 3v4h-7','توصيل سريع'],['M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6','ضمان الجودة'],['M9 7L4 12l5 5M4 12h11a5 5 0 0 0 0-10','سياسة الإرجاع']].map(([d,t])=>`<div>${ic(d)}<span>${t}</span></div>`).join('')}</div>
+ <div class="ft"><nav><b>المتجر</b>${ln('','المنتجات')}${ln('about','من نحن')}${ln('track','تتبع الطلب')}</nav>
+ <nav><b>معلومات</b>${ln('returns','سياسة الإرجاع')}${ln('terms','الشروط والأحكام')}${ln('privacy','سياسة الخصوصية')}</nav>
+ <nav><b>تواصل معنا</b>${ln('contact','اتصل بنا')}${ext(S.facebook,'فيسبوك')}${ext(S.instagram,'إنستغرام')}</nav></div>
+ <p class="ft mute">© ${new Date().getFullYear()} ${esc(S.store_name)}</p>`;
+}
+const PAGES={
+ terms:['الشروط والأحكام',['يظهر سعر المنتجات والتوصيل قبل تأكيد الطلب.','قد نتصل بك لتأكيد الطلب قبل شحنه.','الدفع عبر CCP أو BaridiMob يُشحن بعد التأكد من وصول المبلغ.','الإرجاع حسب سياسة الإرجاع المنشورة.']],
+ privacy:['سياسة الخصوصية',['نجمع الاسم ورقم الهاتف والولاية والبلدية والعنوان لتنفيذ طلبك.','نرسل بيانات التوصيل إلى شركة التوصيل، وتصل إشعارات الطلبات إلى صاحب المتجر.','تُحفظ السلة والمفضلة على جهازك.','قد تستخدم صفحات المتجر أدوات قياس الإعلانات من فيسبوك وتيك توك.','لطلب حذف بياناتك اتصل بنا.']]};
+function page(k){
+ let title,body;
+ if(PAGES[k]){title=PAGES[k][0];body=PAGES[k][1].map(t=>`<p>${t}</p>`).join('')}
+ else if(k==='about'){title='من نحن';body=S.about?`<p class="pre">${esc(S.about)}</p>`:'<p>حقائب وساعات ونظارات وإكسسوارات</p>'}
+ else{title='اتصل بنا';const w=String(S.whatsapp||'').replace(/\D/g,'');body=(S.phone?`<a class="btn" href="tel:${esc(S.phone)}" dir="ltr">${esc(S.phone)}</a> `:'')+(w?`<a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/${w}">واتساب</a>`:'')||'<p>لم تُنشر بعد.</p>'}
+ app.innerHTML=`<h1>${title}</h1><div class="box">${body}</div>`;
+}
 
 function pixels(){
  if(/^\d{5,20}$/.test(S.fb_pixel)){!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',S.fb_pixel);fbq('track','PageView')}
  if(/^[A-Z0-9]{10,30}$/i.test(S.tiktok_pixel)){const t=window.ttq=[];window.TiktokAnalyticsObject='ttq';t._i={[S.tiktok_pixel]:[]};t._t={[S.tiktok_pixel]:+new Date};t._o={};for(const m of ['page','track'])t[m]=(...a)=>t.push([m,...a]);const s=document.createElement('script');s.async=true;s.src='https://analytics.tiktok.com/i18n/pixel/events.js?sdkid='+S.tiktok_pixel+'&lib=ttq';document.head.append(s);t.page()}
 }
 
-const TR={
+const TR={"توصيل سريع": ["Livraison rapide", "Fast delivery"], "ضمان الجودة": ["Qualité garantie", "Quality guarantee"], "المتجر": ["Boutique", "Store"], "معلومات": ["Informations", "Information"], "تواصل معنا": ["Contact", "Contact us"], "من نحن": ["Qui sommes-nous", "About us"], "اتصل بنا": ["Contactez-nous", "Contact"], "الشروط والأحكام": ["Conditions générales", "Terms and conditions"], "سياسة الخصوصية": ["Confidentialité", "Privacy policy"], "إنستغرام": ["Instagram", "Instagram"], "يظهر سعر المنتجات والتوصيل قبل تأكيد الطلب.": ["Les prix et la livraison sont affichés avant confirmation.", "Product and delivery prices are shown before you confirm."], "قد نتصل بك لتأكيد الطلب قبل شحنه.": ["Nous pouvons vous appeler pour confirmer avant l’envoi.", "We may call you to confirm before shipping."], "الدفع عبر CCP أو BaridiMob يُشحن بعد التأكد من وصول المبلغ.": ["Les commandes CCP ou BaridiMob sont envoyées après réception du paiement.", "CCP or BaridiMob orders ship once payment is received."], "الإرجاع حسب سياسة الإرجاع المنشورة.": ["Les retours suivent la politique publiée.", "Returns follow the published return policy."], "نجمع الاسم ورقم الهاتف والولاية والبلدية والعنوان لتنفيذ طلبك.": ["Nous collectons nom, téléphone, wilaya, commune et adresse pour traiter votre commande.", "We collect name, phone, wilaya, commune and address to fulfil your order."], "نرسل بيانات التوصيل إلى شركة التوصيل، وتصل إشعارات الطلبات إلى صاحب المتجر.": ["Les données de livraison sont transmises au transporteur ; le vendeur reçoit les notifications.", "Delivery details go to the courier; the store owner receives order notifications."], "تُحفظ السلة والمفضلة على جهازك.": ["Le panier et les favoris sont enregistrés sur votre appareil.", "Cart and favourites are saved on your device."], "قد تستخدم صفحات المتجر أدوات قياس الإعلانات من فيسبوك وتيك توك.": ["Le site peut utiliser les outils publicitaires de Facebook et TikTok.", "The site may use Facebook and TikTok ad measurement tools."], "لطلب حذف بياناتك اتصل بنا.": ["Contactez-nous pour supprimer vos données.", "Contact us to have your data deleted."],
 'الدفع عند الاستلام':['Paiement à la livraison','Cash on delivery'],'ابحث عن منتج':['Rechercher un produit','Search products'],'المفضلة':['Favoris','Favourites'],'تتبع الطلب':['Suivre la commande','Track order'],'تتبع طلبي':['Suivi','Track'],'الإدارة':['Administration','Admin'],'السلة':['Panier','Cart'],'المظهر الداكن':['Mode sombre','Dark mode'],'الرئيسية':['Accueil','Home'],'رجوع':['Retour','Back'],
 'تشكيلة جديدة':['Nouvelle collection','New collection'],'حقائب وساعات ونظارات وإكسسوارات':['Sacs, montres, lunettes et accessoires','Bags, watches, glasses and accessories'],'تسوق الآن':['Acheter maintenant','Shop now'],'الكل':['Tout','All'],'المنتجات':['Produits','Products'],'الترتيب':['Trier','Sort'],'الأحدث':['Plus récents','Newest'],'الأقل سعراً':['Prix croissant','Lowest price'],'الأعلى سعراً':['Prix décroissant','Highest price'],
 'نفد المخزون':['Rupture de stock','Out of stock'],'أضف إلى السلة':['Ajouter au panier','Add to cart'],'أضيف إلى السلة':['Ajouté au panier','Added to cart'],'مشاركة':['Partager','Share'],'مشاركة المنتج':['Partager le produit','Share product'],'لا توجد منتجات.':['Aucun produit.','No products.'],'المنتج غير متوفر.':['Produit indisponible.','Product unavailable.'],'الكمية':['Quantité','Quantity'],'اشترِ الآن':['Commander','Buy now'],'هذا الخيار نفد':['Option épuisée','This option is sold out'],'قد يعجبك أيضاً':['Vous aimerez aussi','You may also like'],'جارٍ التحميل…':['Chargement…','Loading…'],
@@ -251,7 +275,7 @@ setDir();if(lang!=='ar'&&!isAdmin())trNode(document.body);
   if(s.error||f.error||p.error)throw s.error||f.error||p.error;
   S=s.data;FEES=f.data;P=p.data;save('list',P);
   $('#sn').textContent=document.title=S.store_name;
-  $('#ft').innerHTML=`<a href="#/">المنتجات</a><a href="#/track">تتبع الطلب</a><span>الدفع عند الاستلام</span><a href="#/returns">سياسة الإرجاع</a>${S.phone?`<a href="tel:${esc(S.phone)}">${esc(S.phone)}</a>`:''}${S.whatsapp?`<a href="https://wa.me/${esc(S.whatsapp.replace(/\D/g,''))}">واتساب</a>`:''}`;
+  footer();
   $('#goback').onclick=()=>nav>1?history.back():location.hash='#/';
   onhashchange=route;route();pixels();
  }catch(e){app.innerHTML='<p>تعذر تحميل المتجر. تحقق من الاتصال ثم حدّث الصفحة.</p>'}

@@ -71,6 +71,8 @@ footer{display:block;max-width:none;padding:0;background:var(--card);color:var(-
 .ft{max-width:1040px;margin:auto;padding:24px 16px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .feat{border-bottom:1px solid var(--line)}.feat div{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}.feat svg{color:var(--gold);flex:none}
 .ft a{display:block;padding:8px 0;color:var(--mute)}.ft a:hover{color:var(--gold)}.ft b{font-weight:600;display:block}
+.slides{display:grid;min-height:200px;overflow:hidden}
+.slides img{grid-area:1/1;opacity:0;transform:scale(1.06);transition:opacity .8s,transform 4.5s}.slides img.on{opacity:1;transform:scale(1)}
 </style></head><body>
 <header><div class="top"><span>الدفع عند الاستلام</span><select id="lang" aria-label="Language"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select><button id="th" class="ib" aria-label="المظهر الداكن"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg></button></div>
 <div class="nv"><a class="brand" href="#/"><img src="logo.png" alt=""><b id="sn">AYOUB STORE</b></a><input id="hq" type="search" placeholder="ابحث عن منتج" aria-label="ابحث عن منتج">
@@ -114,7 +116,7 @@ function share(p){
 
 function list(onlyFav){
  const cats=[...new Set(P.map(p=>p.category).filter(Boolean))];
- app.innerHTML=`${onlyFav?'<h1>المفضلة</h1>':`<section class="hero ${S.hero_image?'has':''}"><div><h1>تشكيلة جديدة</h1><p>حقائب وساعات ونظارات وإكسسوارات</p><button class="cta" id="cta">تسوق الآن</button></div>${S.hero_image?`<img src="${esc(S.hero_image)}" alt="">`:''}</section>`}
+ app.innerHTML=`${onlyFav?'<h1>المفضلة</h1>':`<section class="hero ${S.hero_image?'has':''}"><div><h1>تشكيلة جديدة</h1><p>حقائب وساعات ونظارات وإكسسوارات</p><button class="cta" id="cta">تسوق الآن</button></div>${S.hero_image?`<div class="slides">${S.hero_image.split('\n').map((u,i)=>`<img src="${esc(u)}" alt="" class="${i?'':'on'}" ${i?'loading="lazy"':''}>`).join('')}</div>`:''}</section>`}
  <div class="chips">${['',...cats].map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${c?esc(c):'الكل'}</button>`).join('')}</div>
  <div class="row" id="ph"><h2>المنتجات</h2><select id="so" aria-label="الترتيب" style="width:auto"><option value="new">الأحدث</option><option value="low">الأقل سعراً</option><option value="high">الأعلى سعراً</option></select></div><div class="grid" id="g"></div>`;
  $('#so').value=sort;
@@ -127,8 +129,16 @@ function list(onlyFav){
   by('add',(p,b)=>{if(p.options?.length)return location.hash='#/p/'+p.id;
    const x=cart.find(c=>c.id===p.id&&!c.option);x?x.qty=Math.min(x.qty+1,p.stock,99):cart.push({id:p.id,name:p.name,price:p.price,thumb:p.thumb,stock:p.stock,option:'',qty:1});keep();b.textContent='أضيف إلى السلة'})};
  $('#hq').oninput=e=>{q=e.target.value;draw()};$('#so').onchange=e=>{sort=e.target.value;draw()};
+ slides();
  if(!onlyFav)$('#cta').onclick=()=>$('#ph').scrollIntoView({behavior:'smooth'});
  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;list(onlyFav)});draw();
+}
+
+let timer;
+function slides(){
+ clearInterval(timer);const l=app.querySelectorAll('.slides img');let i=0;
+ if(l.length<2||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ timer=setInterval(()=>{if(!l[0].isConnected)return clearInterval(timer);l[i].classList.remove('on');i=(i+1)%l.length;l[i].classList.add('on')},4000);
 }
 
 async function product(id,n){
